@@ -1,0 +1,156 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct HocVien {
+    int maHV;
+    string tenHV;
+    string lop;
+    string chuyenNganh;
+    float diemTK;
+};
+
+struct Node {
+    HocVien data;
+    Node* prev;
+    Node* next;
+};
+
+struct DoublyList {
+    Node* head;
+    Node* tail;
+};
+
+// 1. Khoi tao danh sach
+void khoiTao(DoublyList &list) {
+    list.head = NULL;
+    list.tail = NULL;
+}
+
+// 2. Tao node moi
+Node* taoNode(HocVien hv) {
+    Node* p = new Node;
+    p->data = hv;
+    p->prev = NULL;
+    p->next = NULL;
+    return p;
+}
+
+// 3. Chen cuoi danh sach
+void chenCuoi(DoublyList &list, HocVien hv) {
+    Node* p = taoNode(hv);
+
+    if(list.head == NULL) {
+        list.head = list.tail = p;
+    }
+    else {
+        list.tail->next = p;
+        p->prev = list.tail;
+        list.tail = p;
+    }
+}
+
+// Nhap hoc vien
+void nhapHocVien(HocVien &hv) {
+    cin.ignore();
+
+    cout << "Nhap ma hoc vien: ";
+    cin >> hv.maHV;
+    cin.ignore();
+
+    cout << "Nhap ten hoc vien: ";
+    getline(cin, hv.tenHV);
+
+    cout << "Nhap lop: ";
+    getline(cin, hv.lop);
+
+    cout << "Nhap chuyen nganh: ";
+    getline(cin, hv.chuyenNganh);
+
+    cout << "Nhap diem tong ket: ";
+    cin >> hv.diemTK;
+}
+
+// Xuat 1 hoc vien
+void xuatHocVien(HocVien hv) {
+    cout << "Ma HV: " << hv.maHV << endl;
+    cout << "Ten HV: " << hv.tenHV << endl;
+    cout << "Lop: " << hv.lop << endl;
+    cout << "Chuyen nganh: " << hv.chuyenNganh << endl;
+    cout << "Diem TK: " << hv.diemTK << endl;
+    cout << "------------------------" << endl;
+}
+
+// 4. Duyet danh sach
+void duyetDS(DoublyList list) {
+    Node* p = list.head;
+
+    while(p != NULL) {
+        xuatHocVien(p->data);
+        p = p->next;
+    }
+}
+
+// Liet ke hoc vien Khoa hoc may tinh va diem <= 5
+void lietKe(DoublyList list) {
+    Node* p = list.head;
+
+    while(p != NULL) {
+        if(p->data.chuyenNganh == "Khoa hoc may tinh" &&
+           p->data.diemTK <= 5.0) {
+            xuatHocVien(p->data);
+        }
+
+        p = p->next;
+    }
+}
+
+// 5. Xoa dau
+void xoaDau(DoublyList &list) {
+    if(list.head == NULL) {
+        cout << "Danh sach rong!" << endl;
+        return;
+    }
+
+    Node* p = list.head;
+
+    list.head = list.head->next;
+
+    if(list.head != NULL)
+        list.head->prev = NULL;
+    else
+        list.tail = NULL;
+
+    delete p;
+}
+
+int main() {
+    DoublyList list;
+    khoiTao(list);
+
+    int n;
+    cout << "Nhap so hoc vien: ";
+    cin >> n;
+
+    for(int i = 0; i < n; i++) {
+        cout << "\nNhap hoc vien thu " << i + 1 << endl;
+
+        HocVien hv;
+        nhapHocVien(hv);
+
+        chenCuoi(list, hv);
+    }
+
+    cout << "\nDanh sach hoc vien:\n";
+    duyetDS(list);
+
+    cout << "\nDanh sach hoc vien Khoa hoc may tinh va diem <= 5:\n";
+    lietKe(list);
+
+    xoaDau(list);
+
+    cout << "\nDanh sach sau khi xoa dau:\n";
+    duyetDS(list);
+
+    return 0;
+}
